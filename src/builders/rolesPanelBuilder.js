@@ -4,7 +4,18 @@ import {
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
 } from 'discord.js';
+import { environment } from '../config/environment.js';
 import { roleGroups } from '../config/roles.js';
+
+const defaultPanelColor = 0x9342cf;
+
+export function parsePanelColor(value) {
+  const normalized = value?.trim().replace(/^#/, '');
+
+  if (!normalized || !/^[0-9a-f]{6}$/i.test(normalized)) return defaultPanelColor;
+
+  return Number.parseInt(normalized, 16);
+}
 
 export const roleSelectCustomIds = {
   colors: 'roles_color_select',
@@ -69,19 +80,27 @@ function buildSelectMenu(groupName) {
     .addOptions(options);
 }
 
-export function buildRolesPanel() {
+export function buildRolesPanel(config = environment.rolesPanel) {
   const embed = new EmbedBuilder()
-    .setColor(0x5865f2)
-    .setTitle('Personalize seus cargos')
+    .setColor(parsePanelColor(config?.color))
+    .setTitle('✨ Personalize seu perfil')
     .setDescription(
       [
-        'Escolha abaixo sua cor, áreas de estudo, tecnologias e os avisos que deseja receber.',
+        'Deixe seu perfil com a sua cara escolhendo os cargos nos menus abaixo.',
         '',
-        'Você pode alterar suas escolhas sempre que quiser.',
+        '**Cor** — escolha uma cor para o seu nome.',
+        '**Área de estudo** — mostre o que você está estudando.',
+        '**Tecnologias** — selecione as ferramentas que você usa ou aprende.',
+        '**Notificações** — escolha quais avisos deseja receber.',
         '',
-        '*As alterações afetam apenas os cargos disponíveis neste painel.*',
+        'Você pode voltar e alterar suas escolhas quando quiser.',
       ].join('\n'),
-    );
+    )
+    .setFooter({ text: 'Use os quatro menus abaixo para configurar seus cargos.' });
+
+  if (config?.imageUrl?.trim()) {
+    embed.setImage(config.imageUrl.trim());
+  }
 
   const components = ['colors', 'areas', 'technologies', 'pings'].map((groupName) =>
     new ActionRowBuilder().addComponents(buildSelectMenu(groupName)),

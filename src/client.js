@@ -7,7 +7,9 @@ const commandsDirectory = fileURLToPath(new URL('./commands', import.meta.url));
 const eventsDirectory = fileURLToPath(new URL('./events', import.meta.url));
 
 export function createClient() {
-  const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  });
   client.commands = new Collection();
 
   return client;

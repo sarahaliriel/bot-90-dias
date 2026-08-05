@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PermissionFlagsBits } from 'discord.js';
-import { buildRolesPanel, roleSelectCustomIds } from '../src/builders/rolesPanelBuilder.js';
+import {
+  buildRolesPanel,
+  parsePanelColor,
+  roleSelectCustomIds,
+} from '../src/builders/rolesPanelBuilder.js';
 import { roleGroups } from '../src/config/roles.js';
 import {
   formatRoleNames,
@@ -165,6 +169,18 @@ test('menu de tecnologias comporta as 14 opções e a opção de limpeza', () =>
   assert.equal(technologyMenu.data.max_values, 14);
   assert.equal(technologyMenu.options.length, 15);
   assert.ok(technologyMenu.options.length <= 25);
+});
+
+test('painel aceita cor hexadecimal e imagem ou GIF configurável', () => {
+  const panel = buildRolesPanel({
+    color: '#12ABEF',
+    imageUrl: 'https://example.com/cargos.gif',
+  });
+  const embed = panel.embeds[0].toJSON();
+
+  assert.equal(embed.color, 0x12abef);
+  assert.equal(embed.image.url, 'https://example.com/cargos.gif');
+  assert.equal(parsePanelColor('cor-invalida'), 0x9342cf);
 });
 
 test('mapeia e formata corretamente tecnologias com nomes especiais', () => {
